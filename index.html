@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluación Financiera - Coloquio Matemática Financiera</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <span class="badge">IES Santa María • Tecnicatura Superior en Desarrollo de Software</span>
+            <h1>Evaluación Financiera de Inversión Tecnológica</h1>
+            <p class="subtitle">Simulador dinámico de regímenes de interés y sistemas de amortización</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Panel de Parámetros Dinámicos -->
+        <section class="card control-panel">
+            <div class="panel-header">
+                <h2>Parámetros de Entrada (Prueba de Sensibilidad)</h2>
+                <button id="btnReset" class="btn-secondary">Limpiar Valores (0)</button>
+            </div>
+            <div class="inputs-grid">
+                <div class="input-group">
+                    <label for="capital">Capital Inicial (C<sub>0</sub>)</label>
+                    <input type="number" id="capital" value="0" min="0" step="50000">
+                </div>
+                <div class="input-group">
+                    <label for="tasa">Tasa Mensual (%)</label>
+                    <input type="number" id="tasa" value="0" min="0" max="100" step="0.1">
+                </div>
+                <div class="input-group">
+                    <label for="plazo">Plazo (Meses)</label>
+                    <input type="number" id="plazo" value="0" min="0" max="120" step="1">
+                </div>
+            </div>
+        </section>
+
+        <!-- Marco Teórico y Fórmulas de Cada Escenario -->
+        <section class="card theory-section">
+            <div class="panel-header">
+                <h2>Fundamento Teórico y Metodología de Cálculo</h2>
+            </div>
+            <div class="theory-grid">
+                <!-- Escenario A -->
+                <article class="theory-card border-simple">
+                    <span class="kpi-tag tag-simple">Escenario A • Interés Simple</span>
+                    <h3>¿De qué se trata?</h3>
+                    <p>Financiación directa del proveedor a pago único al vencimiento. Los intereses se calculan <strong>siempre sobre el capital inicial (C<sub>0</sub>)</strong>, por lo que no se suman al capital para generar nuevos intereses (no hay capitalización) y el crecimiento es <strong>lineal</strong>.</p>
+                    <div class="formula-box">
+                        <p><strong>Interés Total:</strong> I = C<sub>0</sub> · i · n</p>
+                        <p><strong>Monto Final:</strong> M = C<sub>0</sub> · (1 + i · n)</p>
+                    </div>
+                    <p class="calc-steps"><strong>¿Cómo se calcula?</strong> Se multiplica el capital inicial por la tasa decimal (<em>i = tasa / 100</em>) para obtener el interés fijo de cada mes. Luego se suma ese mismo interés durante los <em>n</em> meses al capital original.</p>
+                </article>
+
+                <!-- Escenario B -->
+                <article class="theory-card border-compuesto">
+                    <span class="kpi-tag tag-compuesto">Escenario B • Interés Compuesto</span>
+                    <h3>¿De qué se trata?</h3>
+                    <p>Línea de crédito comercial con capitalización periódica y pago único al final. Al cierre de cada mes, <strong>el interés generado se suma al capital</strong>, formando un nuevo capital mayor sobre el cual se calcula el interés del mes siguiente. El crecimiento es <strong>exponencial</strong>.</p>
+                    <div class="formula-box">
+                        <p><strong>Monto Final:</strong> M = C<sub>0</sub> · (1 + i)<sup>n</sup></p>
+                        <p><strong>Interés Acumulado:</strong> I = M - C<sub>0</sub></p>
+                    </div>
+                    <p class="calc-steps"><strong>¿Cómo se calcula?</strong> En cada período <em>k</em>, se multiplica el <em>monto acumulado del mes anterior</em> por la tasa <em>i</em>. Ese interés se suma al saldo para capitalizarlo hasta el período <em>n</em>.</p>
+                </article>
+
+                <!-- Escenario C - Francés -->
+                <article class="theory-card border-frances">
+                    <span class="kpi-tag tag-frances">Escenario C • Sistema Francés</span>
+                    <h3>¿De qué se trata?</h3>
+                    <p>Préstamo bancario pagadero en cuotas periódicas con <strong>cuota total constante (C)</strong>. Al comienzo se paga una mayor proporción de intereses y poco capital; a medida que baja la deuda, los intereses disminuyen y sube la amortización real.</p>
+                    <div class="formula-box">
+                        <p><strong>Cuota Fija:</strong> C = C<sub>0</sub> · [ i · (1 + i)<sup>n</sup> ] / [ (1 + i)<sup>n</sup> - 1 ]</p>
+                    </div>
+                    <p class="calc-steps"><strong>¿Cómo se calcula?</strong> Primero se obtiene la cuota fija <em>C</em>. Mes a mes: <strong>1)</strong> Interés: <em>I<sub>k</sub> = Saldo<sub>k-1</sub> · i</em>; <strong>2)</strong> Amortización real: <em>t<sub>k</sub> = C - I<sub>k</sub></em>; <strong>3)</strong> Nuevo saldo: <em>Saldo<sub>k</sub> = Saldo<sub>k-1</sub> - t<sub>k</sub></em>.</p>
+                </article>
+
+                <!-- Escenario C - Alemán -->
+                <article class="theory-card border-aleman">
+                    <span class="kpi-tag tag-aleman">Escenario C • Sistema Alemán</span>
+                    <h3>¿De qué se trata?</h3>
+                    <p>Préstamo bancario donde la <strong>amortización real de capital (t) es constante</strong> todos los meses. Como el saldo adeudado baja más rápido que en el sistema francés, los intereses caen linealmente y la <strong>cuota total es decreciente</strong>.</p>
+                    <div class="formula-box">
+                        <p><strong>Amortización Constante:</strong> t = C<sub>0</sub> / n</p>
+                    </div>
+                    <p class="calc-steps"><strong>¿Cómo se calcula?</strong> Se divide el capital por el plazo para fijar <em>t</em>. Mes a mes: <strong>1)</strong> Interés sobre saldo: <em>I<sub>k</sub> = Saldo<sub>k-1</sub> · i</em>; <strong>2)</strong> Cuota del mes: <em>C<sub>k</sub> = t + I<sub>k</sub></em>; <strong>3)</strong> Nuevo saldo: <em>Saldo<sub>k</sub> = Saldo<sub>k-1</sub> - t</em>.</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- Tarjetas Resumen (KPIs) -->
+        <section class="kpis-grid">
+            <div class="card kpi-card">
+                <span class="kpi-tag tag-simple">Escenario A • Interés Simple</span>
+                <h3 id="kpiSimpleTotal">$ 0,00</h3>
+                <p>Interés Total: <strong id="kpiSimpleInt">$ 0,00</strong></p>
+                <span class="kpi-note">Pago único al vencimiento</span>
+            </div>
+            <div class="card kpi-card">
+                <span class="kpi-tag tag-compuesto">Escenario B • Interés Compuesto</span>
+                <h3 id="kpiCompTotal">$ 0,00</h3>
+                <p>Interés Total: <strong id="kpiCompInt">$ 0,00</strong></p>
+                <span class="kpi-note">Capitalización mensual</span>
+            </div>
+            <div class="card kpi-card">
+                <span class="kpi-tag tag-frances">Escenario C • Sistema Francés</span>
+                <h3 id="kpiFranTotal">$ 0,00</h3>
+                <p>Interés Total: <strong id="kpiFranInt">$ 0,00</strong></p>
+                <span class="kpi-note">Cuota fija: <span id="kpiFranCuota">$ 0,00</span></span>
+            </div>
+            <div class="card kpi-card">
+                <span class="kpi-tag tag-aleman">Escenario C • Sistema Alemán</span>
+                <h3 id="kpiAlemTotal">$ 0,00</h3>
+                <p>Interés Total: <strong id="kpiAlemInt">$ 0,00</strong></p>
+                <span class="kpi-note">Cuota 1: <span id="kpiAlemCuota1">$ 0,00</span></span>
+            </div>
+        </section>
+
+        <!-- Gráficos Comparativos -->
+        <section class="charts-grid">
+            <div class="card">
+                <h3>Evolución: Interés Simple vs. Compuesto (Escenarios A y B)</h3>
+                <p class="chart-desc">Impacto de la capitalización periódica sobre el monto acumulado.</p>
+                <div class="chart-wrapper">
+                    <canvas id="chartRegimenes"></canvas>
+                </div>
+            </div>
+            <div class="card">
+                <h3>Evolución de Cuotas: Francés vs. Alemán (Escenario C)</h3>
+                <p class="chart-desc">Comparación entre cuota constante y cuota decreciente.</p>
+                <div class="chart-wrapper">
+                    <canvas id="chartCuotas"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tablas de Marcha -->
+        <section class="card">
+            <div class="tabs-header">
+                <h2>Tablas de Evolución y Cuadros de Marcha</h2>
+                <div class="tabs-buttons">
+                    <button class="tab-btn active" data-target="tab-regimenes">Escenarios A y B (Simple vs Compuesto)</button>
+                    <button class="tab-btn" data-target="tab-frances">Escenario C: Sistema Francés</button>
+                    <button class="tab-btn" data-target="tab-aleman">Escenario C: Sistema Alemán</button>
+                </div>
+            </div>
+
+            <!-- Tabla A y B -->
+            <div id="tab-regimenes" class="tab-content active">
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Mes (k)</th>
+                                <th>Interés Simple (Mes)</th>
+                                <th>Monto Simple Acum.</th>
+                                <th>Interés Compuesto (Mes)</th>
+                                <th>Monto Compuesto Acum.</th>
+                                <th>Brecha Capitalización</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bodyRegimenes"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tabla Francés -->
+            <div id="tab-frances" class="tab-content">
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Período (k)</th>
+                                <th>Saldo Inicial</th>
+                                <th>Cuota (C)</th>
+                                <th>Interés (I)</th>
+                                <th>Amortización Real (t)</th>
+                                <th>Saldo Final</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bodyFrances"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tabla Alemán -->
+            <div id="tab-aleman" class="tab-content">
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Período (k)</th>
+                                <th>Saldo Inicial</th>
+                                <th>Cuota (C)</th>
+                                <th>Interés (I)</th>
+                                <th>Amortización Real (t)</th>
+                                <th>Saldo Final</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bodyAleman"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Conclusión Dinámica -->
+        <section class="card conclusion-card">
+            <h2>Conclusión y Recomendación Ejecutiva</h2>
+            <div id="conclusionText" class="conclusion-body"></div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>Coloquio Integrador Grupal • Matemática Financiera • IES Santa María</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
